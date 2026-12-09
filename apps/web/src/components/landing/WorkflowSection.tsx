@@ -36,17 +36,17 @@ export const WorkflowSection: React.FC = () => {
   ];
 
   return (
-    <section id="how-it-works" className="py-12 lg:py-16 border-b border-[#ebebeb] dark:border-[#262626]">
+    <section id="how-it-works" className="py-20 lg:py-28 border-b border-[#ebebeb] dark:border-[#262626]">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="max-w-2xl mb-10">
-          <div className="text-[11px] font-mono font-medium uppercase tracking-wider text-[#737373] dark:text-[#a3a3a3] mb-2">
+        <div className="max-w-2xl mb-14">
+          <div className="text-[11px] font-mono font-medium uppercase tracking-wider text-[#737373] dark:text-[#a3a3a3] mb-2.5">
             THREE-STAGE ARCHITECTURE
           </div>
           <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-[-0.03em] text-[#171717] dark:text-[#f5f5f5] leading-tight">
             From historical sales to confident replenishment.
           </h2>
-          <p className="mt-3 text-sm sm:text-[15px] text-[#525252] dark:text-[#a3a3a3] leading-relaxed">
+          <p className="mt-4 text-sm sm:text-base text-[#525252] dark:text-[#a3a3a3] leading-relaxed">
             A deterministic, closed-loop pipeline that transforms raw point-of-sale data into verified
             procurement orders without mathematical distortion.
           </p>
@@ -59,36 +59,36 @@ export const WorkflowSection: React.FC = () => {
             return (
               <div
                 key={step.name}
-                className="relative rounded-lg border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#141414] p-6 flex flex-col justify-between transition-all hover:border-[#d4d4d4] dark:hover:border-[#383838]"
+                className="relative rounded-xl border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#141414] p-7 flex flex-col justify-between transition-colors hover:border-[#d4d4d4] dark:hover:border-[#383838]"
               >
                 <div>
                   {/* Step header */}
-                  <div className="flex items-center justify-between pb-4 mb-4 border-b border-[#f0f0f0] dark:border-[#1f1f1f]">
-                    <div className="flex items-center gap-2">
-                      <span className="font-mono text-xs font-bold text-[#171717] dark:text-[#f5f5f5]">
+                  <div className="flex items-center justify-between mb-6">
+                    <div className="flex items-center gap-2.5">
+                      <span className="font-mono text-xs font-semibold text-[#171717] dark:text-[#f5f5f5]">
                         {step.num}
                       </span>
-                      <span className="text-[11px] font-mono uppercase text-[#737373] dark:text-[#a3a3a3]">
+                      <span className="text-[11px] font-mono uppercase tracking-wider text-[#737373] dark:text-[#a3a3a3]">
                         {step.tagline}
                       </span>
                     </div>
-                    <div className="w-7 h-7 rounded bg-[#f5f5f5] dark:bg-[#1f1f1f] flex items-center justify-center text-[#171717] dark:text-[#f5f5f5]">
-                      <Icon className="w-3.5 h-3.5 stroke-[2]" />
+                    <div className="w-8 h-8 rounded-md bg-[#f5f5f5] dark:bg-[#1f1f1f] flex items-center justify-center text-[#171717] dark:text-[#f5f5f5]">
+                      <Icon className="w-4 h-4 stroke-[1.8]" />
                     </div>
                   </div>
 
-                  <h3 className="font-heading text-lg font-semibold text-[#171717] dark:text-[#f5f5f5] mb-2">
+                  <h3 className="font-heading text-xl font-semibold text-[#171717] dark:text-[#f5f5f5] mb-2.5">
                     {step.name}
                   </h3>
-                  <p className="text-xs sm:text-[13px] text-[#525252] dark:text-[#a3a3a3] leading-relaxed">
+                  <p className="text-[13px] sm:text-sm text-[#525252] dark:text-[#a3a3a3] leading-relaxed">
                     {step.description}
                   </p>
                 </div>
 
-                <div className="mt-6 pt-3 border-t border-[#f0f0f0] dark:border-[#1f1f1f] flex items-center justify-between text-[11px] font-mono text-[#737373] dark:text-[#a3a3a3]">
+                <div className="mt-8 pt-4 border-t border-[#f0f0f0] dark:border-[#1f1f1f] flex items-center justify-between text-xs font-mono text-[#737373] dark:text-[#a3a3a3]">
                   <span>{step.detail}</span>
                   {idx < 2 && (
-                    <ArrowRight className="w-3.5 h-3.5 hidden md:block text-[#a3a3a3] dark:text-[#525252]" />
+                    <ArrowRight className="w-3.5 h-3.5 hidden md:block text-[#a3a3a3] dark:text-[#525252] shrink-0" />
                   )}
                 </div>
               </div>

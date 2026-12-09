@@ -78,17 +78,17 @@ export const AuditView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[#ebebeb] dark:border-[#262626]">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#ebebeb] dark:border-[#262626]">
         <div>
-          <div className="text-[11px] font-mono font-medium uppercase tracking-wider text-[#737373] dark:text-[#a3a3a3] mb-1">
+          <div className="text-[11px] font-mono font-medium uppercase tracking-wider text-[#737373] dark:text-[#a3a3a3] mb-1.5">
             SYSTEM · PROVENANCE
           </div>
           <h1 className="font-heading text-2xl sm:text-3xl font-semibold text-[#171717] dark:text-[#f5f5f5] tracking-[-0.025em]">
             Decision Log
           </h1>
-          <p className="text-xs sm:text-sm text-[#525252] dark:text-[#a3a3a3] mt-1 max-w-2xl">
+          <p className="text-[13px] sm:text-sm text-[#525252] dark:text-[#a3a3a3] mt-1.5 max-w-2xl">
             Every classification, scenario parse, and user override records whether it came from
             deterministic rules, AI suggestion, or user confirmation.
           </p>

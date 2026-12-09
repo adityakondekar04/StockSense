@@ -129,17 +129,17 @@ export const ProductsDirectoryView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[#ebebeb] dark:border-[#262626]">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#ebebeb] dark:border-[#262626]">
         <div>
-          <div className="text-[11px] font-mono font-medium uppercase tracking-wider text-[#737373] dark:text-[#a3a3a3] mb-1">
+          <div className="text-[11px] font-mono font-medium uppercase tracking-wider text-[#737373] dark:text-[#a3a3a3] mb-1.5">
             INVENTORY CATALOG
           </div>
           <h1 className="font-heading text-2xl sm:text-3xl font-semibold text-[#171717] dark:text-[#f5f5f5] tracking-[-0.025em]">
             All Products
           </h1>
-          <p className="text-xs sm:text-sm text-[#525252] dark:text-[#a3a3a3] mt-1 max-w-2xl">
+          <p className="text-[13px] sm:text-sm text-[#525252] dark:text-[#a3a3a3] mt-1.5 max-w-2xl">
             Complete SKU table comparing stock on hand against reorder points, safety stock, and days of cover.
           </p>
         </div>
@@ -166,37 +166,46 @@ export const ProductsDirectoryView: React.FC = () => {
           />
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
-          <FilterChip
-            selected={statusFilter === "ALL"}
-            onClick={() => setStatusFilter("ALL")}
-          >
-            All ({productRows.length})
-          </FilterChip>
-          <FilterChip
-            selected={statusFilter === "ORDER_NOW"}
-            onClick={() => setStatusFilter("ORDER_NOW")}
-          >
-            Order now ({productRows.filter((r) => r.policy.isOrderNow).length})
-          </FilterChip>
-          <FilterChip
-            selected={statusFilter === "OK"}
-            onClick={() => setStatusFilter("OK")}
-          >
-            Healthy ({productRows.filter((r) => !r.policy.isOrderNow).length})
-          </FilterChip>
-
-          <span className="mx-1 h-4 w-px bg-[#ebebeb] dark:bg-[#262626] hidden sm:inline-block" />
-
-          {categories.map((cat) => (
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-1.5">
             <FilterChip
-              key={cat}
-              selected={categoryFilter === cat}
-              onClick={() => setCategoryFilter(cat)}
+              selected={statusFilter === "ALL"}
+              onClick={() => setStatusFilter("ALL")}
             >
-              {cat === "ALL" ? "All Categories" : cat}
+              All ({productRows.length})
             </FilterChip>
-          ))}
+            <FilterChip
+              selected={statusFilter === "ORDER_NOW"}
+              onClick={() => setStatusFilter("ORDER_NOW")}
+            >
+              Order now ({productRows.filter((r) => r.policy.isOrderNow).length})
+            </FilterChip>
+            <FilterChip
+              selected={statusFilter === "OK"}
+              onClick={() => setStatusFilter("OK")}
+            >
+              Healthy ({productRows.filter((r) => !r.policy.isOrderNow).length})
+            </FilterChip>
+          </div>
+
+          <span className="h-4 w-px bg-[#ebebeb] dark:bg-[#262626] hidden sm:inline-block" />
+
+          <select
+            value={categoryFilter}
+            onChange={(e) => setCategoryFilter(e.target.value)}
+            aria-label="Filter by category"
+            className="h-8 rounded-md bg-white dark:bg-[#141414] border border-[#ebebeb] dark:border-[#262626] px-2.5 text-xs font-medium text-[#171717] dark:text-[#f5f5f5] focus:outline-none cursor-pointer"
+          >
+            {categories.map((cat) => (
+              <option
+                key={cat}
+                value={cat}
+                className="bg-white dark:bg-[#141414] text-[#171717] dark:text-[#f5f5f5]"
+              >
+                {cat === "ALL" ? "All Categories" : cat}
+              </option>
+            ))}
+          </select>
         </div>
       </div>
 

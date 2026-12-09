@@ -35,8 +35,8 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({ children }) =>
         <TopBar onMenuToggle={() => setSidebarOpen(!sidebarOpen)} />
 
         {/* Scrollable workspace */}
-        <main className="flex-1 overflow-y-auto flex flex-col justify-between">
-          <div className="max-w-[1200px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <main className="flex-1 overflow-y-auto [scrollbar-gutter:stable] flex flex-col justify-between">
+          <div className="max-w-[1240px] w-full mx-auto px-5 sm:px-8 lg:px-10 py-8 sm:py-10">
             {/* Minimalist Contextual Notices (only when inspecting a specific SKU with <28 days or intermittent demand) */}
             {isProductSpecificView &&
               selectedProduct &&

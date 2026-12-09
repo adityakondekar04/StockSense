@@ -41,27 +41,27 @@ export const Navbar: React.FC = () => {
   return (
     <header className="sticky top-0 z-50 bg-[#fafafa]/95 dark:bg-[#0a0a0a]/95 backdrop-blur-sm border-b border-[#ebebeb] dark:border-[#262626] transition-colors">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between h-14">
+        <div className="flex items-center justify-between h-16">
           {/* Brand Logo & Wordmark */}
           <Link
             to="/"
             className="flex items-center gap-2.5 group focus:outline-none rounded py-1 px-0.5"
             aria-label="StockSense home"
           >
-            <img src="/logo.svg" alt="StockSense" className="w-6 h-6 rounded" />
-            <span className="font-heading text-sm font-semibold text-[#171717] dark:text-[#f5f5f5] tracking-tight">
+            <img src="/logo.svg" alt="StockSense" width={24} height={24} className="w-6 h-6 rounded" />
+            <span className="font-heading text-[15px] font-semibold text-[#171717] dark:text-[#f5f5f5] tracking-tight">
               StockSense
             </span>
           </Link>
 
           {/* Desktop Navigation Links */}
-          <nav className="hidden md:flex items-center gap-6" aria-label="Main Navigation">
+          <nav className="hidden md:flex items-center gap-7" aria-label="Main Navigation">
             {navLinks.map((link) =>
               link.isExternalRoute ? (
                 <Link
                   key={link.label}
                   to={link.href}
-                  className={`text-xs font-medium transition-colors py-1 ${
+                  className={`text-[13px] font-medium transition-colors py-1 ${
                     location.pathname === link.href
                       ? "text-[#171717] dark:text-[#f5f5f5] font-semibold"
                       : "text-[#525252] dark:text-[#a3a3a3] hover:text-[#171717] dark:hover:text-[#f5f5f5]"
@@ -74,7 +74,7 @@ export const Navbar: React.FC = () => {
                   key={link.label}
                   href={link.href}
                   onClick={(e) => handleScrollClick(e, link.href)}
-                  className="text-xs font-medium text-[#525252] dark:text-[#a3a3a3] hover:text-[#171717] dark:hover:text-[#f5f5f5] transition-colors py-1"
+                  className="text-[13px] font-medium text-[#525252] dark:text-[#a3a3a3] hover:text-[#171717] dark:hover:text-[#f5f5f5] transition-colors py-1"
                 >
                   {link.label}
                 </a>
@@ -83,11 +83,11 @@ export const Navbar: React.FC = () => {
           </nav>
 
           {/* Right Action Cluster */}
-          <div className="hidden md:flex items-center gap-3">
+          <div className="hidden md:flex items-center gap-4">
             {/* Sign In */}
             <Link
               to="/login"
-              className="text-xs font-medium text-[#525252] dark:text-[#a3a3a3] hover:text-[#171717] dark:hover:text-[#f5f5f5] px-2.5 py-1.5 transition-colors"
+              className="text-[13px] font-medium text-[#525252] dark:text-[#a3a3a3] hover:text-[#171717] dark:hover:text-[#f5f5f5] px-2.5 py-1.5 transition-colors"
             >
               Sign In
             </Link>
@@ -96,10 +96,10 @@ export const Navbar: React.FC = () => {
             <a
               href="#how-it-works"
               onClick={(e) => handleScrollClick(e, "#how-it-works")}
-              className="inline-flex items-center gap-1.5 bg-[#171717] hover:bg-[#2b2b2b] text-white dark:bg-[#f5f5f5] dark:hover:bg-white dark:text-[#0a0a0a] text-xs font-medium px-3.5 py-1.5 rounded-full transition-all focus:outline-none focus:ring-2 focus:ring-[#171717] dark:focus:ring-[#f5f5f5] focus:ring-offset-1 active:scale-[0.98]"
+              className="inline-flex items-center gap-1.5 bg-[#171717] hover:bg-[#2b2b2b] text-white dark:bg-[#f5f5f5] dark:hover:bg-white dark:text-[#0a0a0a] text-[13px] font-medium px-4 py-2 rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-[#171717] dark:focus:ring-[#f5f5f5] focus:ring-offset-1"
             >
               <span>Explore StockSense</span>
-              <ArrowDown className="w-3 h-3" />
+              <ArrowDown className="w-3.5 h-3.5" />
             </a>
           </div>
 

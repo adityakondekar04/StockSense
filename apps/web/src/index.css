@@ -74,6 +74,10 @@
     border-color: var(--border-subtle);
   }
 
+  html {
+    scrollbar-gutter: stable;
+  }
+
   body {
     @apply antialiased font-sans transition-colors duration-150;
     background-color: var(--bg-page);
