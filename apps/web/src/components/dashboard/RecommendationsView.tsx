@@ -232,19 +232,19 @@ export const RecommendationsView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[#ebebeb] dark:border-[#262626]">
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#ebebeb] dark:border-[#262626]">
         <div>
-          <div className="text-[11px] font-mono font-medium uppercase tracking-wider text-[#737373] dark:text-[#a3a3a3] mb-1">
+          <div className="text-[11px] font-mono font-medium uppercase tracking-wider text-[#737373] dark:text-[#a3a3a3] mb-1.5">
             LIVE INVENTORY INTELLIGENCE &amp; ANALYTICS
           </div>
           <h1 className="font-heading text-2xl sm:text-3xl font-semibold text-[#171717] dark:text-[#f5f5f5] tracking-[-0.025em]">
             Recommendations &amp; Analytics
           </h1>
-          <p className="text-xs sm:text-sm text-[#525252] dark:text-[#a3a3a3] mt-1 max-w-2xl">
-            Real-time continuous-review $(s, Q)$ telemetry calculated at{" "}
-            <span className="font-mono font-medium text-[#171717] dark:text-[#f5f5f5]">
+          <p className="text-[13px] sm:text-sm text-[#525252] dark:text-[#a3a3a3] mt-1.5 max-w-2xl">
+            Real-time continuous-review (s, Q) telemetry calculated at{" "}
+            <span className="font-mono font-medium text-[#171717] dark:text-[#f5f5f5] tabular-nums">
               Service level {(serviceLevel * 100).toFixed(1)}% · z = {zValue.toFixed(3)} ·{" "}
               {aiEnabled ? "AI Advisory Active" : "Rules-Only Mode"}
             </span>
@@ -328,54 +328,54 @@ export const RecommendationsView: React.FC = () => {
       )}
 
       {/* Unified Calm KPI Summary Panel */}
-      <div className="rounded-lg border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#141414] grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#ebebeb] dark:divide-[#262626]">
-        <div className="p-4 sm:p-5">
+      <div className="rounded-xl border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#141414] grid grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-[#ebebeb] dark:divide-[#262626]">
+        <div className="p-5 sm:p-6">
           <div className="text-[11px] font-mono uppercase tracking-wider text-[#737373] dark:text-[#a3a3a3] flex items-center justify-between">
             <span>Action Needed</span>
             <AlertTriangle className="w-3.5 h-3.5 text-[#e11d48] dark:text-[#fda4af]" />
           </div>
-          <div className="mt-1.5 font-mono text-2xl sm:text-3xl font-semibold text-[#171717] dark:text-[#f5f5f5]">
+          <div className="mt-2 font-mono text-2xl sm:text-3xl font-semibold text-[#171717] dark:text-[#f5f5f5] tabular-nums">
             {summary.orderNowCount}
           </div>
-          <div className="mt-0.5 text-xs text-[#525252] dark:text-[#a3a3a3]">
+          <div className="mt-1 text-xs text-[#525252] dark:text-[#a3a3a3]">
             SKUs at or below reorder point
           </div>
         </div>
 
-        <div className="p-4 sm:p-5">
+        <div className="p-5 sm:p-6">
           <div className="text-[11px] font-mono uppercase tracking-wider text-[#737373] dark:text-[#a3a3a3] flex items-center justify-between">
             <span>Healthy Stock</span>
             <CheckCircle2 className="w-3.5 h-3.5 text-[#15803d] dark:text-[#86efac]" />
           </div>
-          <div className="mt-1.5 font-mono text-2xl sm:text-3xl font-semibold text-[#171717] dark:text-[#f5f5f5]">
+          <div className="mt-2 font-mono text-2xl sm:text-3xl font-semibold text-[#171717] dark:text-[#f5f5f5] tabular-nums">
             {summary.okCount}
           </div>
-          <div className="mt-0.5 text-xs text-[#525252] dark:text-[#a3a3a3]">
+          <div className="mt-1 text-xs text-[#525252] dark:text-[#a3a3a3] tabular-nums">
             {summary.totalInventoryUnits.toLocaleString()} total units on hand
           </div>
         </div>
 
-        <div className="p-4 sm:p-5">
-          <div className="text-[11px] font-mono uppercase tracking-wider text-[#737373] dark:text-[#a3a3a3]">
-            Safety Buffer (z={zValue.toFixed(2)})
+        <div className="p-5 sm:p-6">
+          <div className="text-[11px] font-mono uppercase tracking-wider text-[#737373] dark:text-[#a3a3a3] tabular-nums">
+            Safety Stock (z={zValue.toFixed(2)})
           </div>
-          <div className="mt-1.5 font-mono text-2xl sm:text-3xl font-semibold text-[#171717] dark:text-[#f5f5f5]">
+          <div className="mt-2 font-mono text-2xl sm:text-3xl font-semibold text-[#171717] dark:text-[#f5f5f5] tabular-nums">
             {summary.totalSafetyUnits.toLocaleString()}{" "}
             <span className="text-xs font-normal text-[#737373] dark:text-[#a3a3a3]">units</span>
           </div>
-          <div className="mt-0.5 text-xs text-[#525252] dark:text-[#a3a3a3]">
-            Reserved across {summary.totalSKUs} SKUs ({anomalies.length} anomalies tracked)
+          <div className="mt-1 text-xs text-[#525252] dark:text-[#a3a3a3]">
+            Across {summary.totalSKUs} SKUs · {anomalies.length} anomalies
           </div>
         </div>
 
-        <div className="p-4 sm:p-5">
+        <div className="p-5 sm:p-6">
           <div className="text-[11px] font-mono uppercase tracking-wider text-[#737373] dark:text-[#a3a3a3]">
             Est. Annual Cost
           </div>
-          <div className="mt-1.5 font-mono text-2xl sm:text-3xl font-semibold text-[#171717] dark:text-[#f5f5f5]">
+          <div className="mt-2 font-mono text-2xl sm:text-3xl font-semibold text-[#171717] dark:text-[#f5f5f5] tabular-nums">
             ₹{summary.totalAnnualCost.toLocaleString(undefined, { maximumFractionDigits: 0 })}
           </div>
-          <div className="mt-0.5 text-xs text-[#525252] dark:text-[#a3a3a3]">
+          <div className="mt-1 text-xs text-[#525252] dark:text-[#a3a3a3] tabular-nums">
             Hold ₹{summary.totalHoldingCost.toFixed(0)} · Order ₹{summary.totalOrderingCost.toFixed(0)}
           </div>
         </div>
@@ -383,35 +383,35 @@ export const RecommendationsView: React.FC = () => {
 
       {/* LIVE DYNAMIC ANALYTICS CHARTS SECTION */}
       {products.length > 0 && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Chart 1: Catalog Stock Position vs Reorder Point (ROP) */}
           <Card variant="default" className="lg:col-span-6">
-            <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3">
+            <CardHeader className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
               <div>
-                <CardTitle className="flex items-center gap-1.5">
-                  <BarChart3 className="w-4 h-4" />
-                  <span>Stock Position vs. Reorder Point (ROP)</span>
+                <CardTitle className="flex items-center gap-2">
+                  <BarChart3 className="w-4 h-4 text-[#737373]" />
+                  <span>Stock Position vs. Reorder Point</span>
                 </CardTitle>
                 <CardDescription>
-                  Live comparison across all {products.length} SKUs (click a bar to inspect SKU)
+                  Click any bar to inspect SKU demand telemetry
                 </CardDescription>
               </div>
-              <div className="flex items-center gap-3 text-[10px] font-mono text-[#737373] dark:text-[#a3a3a3]">
-                <span className="flex items-center gap-1">
-                  <span className="w-2.5 h-2.5 rounded-sm bg-[#171717] dark:bg-[#f5f5f5] inline-block" />
+              <div className="flex items-center gap-3 text-[11px] font-mono text-[#737373] dark:text-[#a3a3a3] shrink-0 pt-0.5">
+                <span className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-sm bg-[#171717] dark:bg-[#f5f5f5] inline-block" />
                   On Hand
                 </span>
-                <span className="flex items-center gap-1">
-                  <span className="w-2.5 h-2.5 rounded-sm bg-[#e11d48] inline-block" />
-                  ROP Trigger
+                <span className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-sm bg-[#e11d48] inline-block" />
+                  ROP
                 </span>
-                <span className="flex items-center gap-1">
-                  <span className="w-2.5 h-2.5 rounded-sm bg-[#737373] inline-block" />
-                  Safety Stock
+                <span className="flex items-center gap-1.5">
+                  <span className="w-2 h-2 rounded-sm bg-[#737373] inline-block" />
+                  SS
                 </span>
               </div>
             </CardHeader>
-            <CardContent className="p-5 pt-2">
+            <CardContent className="pt-2">
               <div className="h-64 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart
@@ -492,40 +492,40 @@ export const RecommendationsView: React.FC = () => {
 
           {/* Chart 2: Selected SKU Live Demand Telemetry, Forecast & Anomalies */}
           <Card variant="default" className="lg:col-span-6">
-            <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3">
+            <CardHeader className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
               <div>
-                <CardTitle className="flex items-center gap-1.5">
-                  <Activity className="w-4 h-4" />
+                <CardTitle className="flex items-center gap-2">
+                  <Activity className="w-4 h-4 text-[#737373]" />
                   <span>
-                    Demand &amp; Forecast Telemetry — {activeTelemetryProduct?.sku}
+                    Demand Telemetry · {activeTelemetryProduct?.sku}
                   </span>
                 </CardTitle>
-                <CardDescription>
-                  Last 60 days observed demand vs{" "}
+                <CardDescription className="tabular-nums">
+                  60-day demand vs{" "}
                   {activeTelemetryData.winner === "model" ? "Seasonal Smoothing" : "7d Baseline"}{" "}
-                  (Holdout WAPE: {activeTelemetryData.wape}%)
+                  (WAPE: {activeTelemetryData.wape}%)
                 </CardDescription>
               </div>
 
-              {/* Quick SKU Selector Pills */}
-              <div className="flex flex-wrap items-center gap-1">
+              {/* Compact SKU Selector Dropdown */}
+              <select
+                value={activeTelemetryProduct?.id || ""}
+                onChange={(e) => setSelectedProductId(e.target.value)}
+                aria-label="Select SKU for demand telemetry"
+                className="h-8 rounded-md bg-[#fafafa] dark:bg-[#0f0f0f] border border-[#ebebeb] dark:border-[#262626] px-2.5 text-xs font-mono font-medium text-[#171717] dark:text-[#f5f5f5] focus:outline-none cursor-pointer shrink-0"
+              >
                 {products.map((p) => (
-                  <button
+                  <option
                     key={p.sku}
-                    type="button"
-                    onClick={() => setSelectedProductId(p.id)}
-                    className={`px-2 py-0.5 rounded text-[10px] font-mono transition-colors border ${
-                      activeTelemetryProduct?.id === p.id
-                        ? "bg-[#171717] text-white dark:bg-[#f5f5f5] dark:text-[#0a0a0a] border-[#171717] dark:border-[#f5f5f5] font-semibold"
-                        : "bg-[#fafafa] dark:bg-[#0f0f0f] text-[#737373] dark:text-[#a3a3a3] border-[#ebebeb] dark:border-[#262626] hover:text-[#171717] dark:hover:text-[#f5f5f5]"
-                    }`}
+                    value={p.id}
+                    className="bg-white dark:bg-[#141414] text-[#171717] dark:text-[#f5f5f5]"
                   >
-                    {p.sku}
-                  </button>
+                    {p.sku} · {p.name.length > 18 ? p.name.substring(0, 18) + "…" : p.name}
+                  </option>
                 ))}
-              </div>
+              </select>
             </CardHeader>
-            <CardContent className="p-5 pt-2">
+            <CardContent className="pt-2">
               <div className="h-64 w-full">
                 <ResponsiveContainer width="100%" height="100%">
                   <ComposedChart
@@ -649,8 +649,8 @@ export const RecommendationsView: React.FC = () => {
         </div>
       </div>
 
-      {/* Recommendations Cards Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+      {/* Recommendations Cards Grid — 2-column spacious layout per UI guidelines */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {filteredCards.length === 0 ? (
           <div className="col-span-full">
             <EmptyState
@@ -685,19 +685,33 @@ export const RecommendationsView: React.FC = () => {
                 variant="default"
                 className="flex flex-col justify-between hover:border-[#d4d4d4] dark:hover:border-[#383838]"
               >
-                <div>
+                <div className="p-6 space-y-5">
                   {/* Card Header */}
-                  <div className="p-5 border-b border-[#ebebeb] dark:border-[#262626]">
-                    <div className="flex items-center justify-between gap-2 mb-2.5">
-                      <div className="flex items-center gap-2">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 mb-1.5">
                         <span className="font-mono text-[11px] font-semibold px-2 py-0.5 rounded bg-[#f5f5f5] dark:bg-[#1f1f1f] text-[#171717] dark:text-[#f5f5f5] border border-[#ebebeb] dark:border-[#262626]">
                           {product.sku}
                         </span>
-                        <span className="text-[11px] font-mono text-[#737373] dark:text-[#a3a3a3]">
+                        <span className="text-xs font-mono text-[#737373] dark:text-[#a3a3a3]">
                           {category}
                         </span>
                       </div>
+                      <Link
+                        to={`/products/${product.sku}`}
+                        onClick={() => handleSelectProduct(product.sku)}
+                        className="group block"
+                      >
+                        <h3 className="font-heading text-lg font-semibold text-[#171717] dark:text-[#f5f5f5] group-hover:underline leading-snug truncate">
+                          {product.name}
+                        </h3>
+                      </Link>
+                      <div className="mt-1 text-xs font-mono text-[#737373] dark:text-[#a3a3a3] tabular-nums">
+                        Service level {(serviceLevel * 100).toFixed(0)}% → z = {zValue.toFixed(3)} · Lead {product.leadTimeMean}d (±{product.leadTimeSd}d)
+                      </div>
+                    </div>
 
+                    <div className="shrink-0">
                       {isOrderNow ? (
                         <Badge variant="error" size="sm">
                           <AlertTriangle className="w-3 h-3" />
@@ -710,72 +724,53 @@ export const RecommendationsView: React.FC = () => {
                         </Badge>
                       )}
                     </div>
+                  </div>
 
-                    <Link
-                      to={`/products/${product.sku}`}
-                      onClick={() => handleSelectProduct(product.sku)}
-                      className="group block"
-                    >
-                      <h3 className="font-heading text-base font-semibold text-[#171717] dark:text-[#f5f5f5] group-hover:underline leading-snug">
-                        {product.name}
-                      </h3>
-                    </Link>
+                  {/* Key Hero Numbers */}
+                  <div className="grid grid-cols-3 gap-4 py-4 border-y border-[#f0f0f0] dark:border-[#1f1f1f]">
+                    <div className="min-w-0">
+                      <div className="text-[11px] font-mono uppercase tracking-wider text-[#737373] dark:text-[#a3a3a3]">
+                        On Hand
+                      </div>
+                      <div className="font-mono text-2xl font-semibold text-[#171717] dark:text-[#f5f5f5] mt-1 tabular-nums truncate">
+                        {product.onHand.toLocaleString()}
+                      </div>
+                      <div className="text-xs text-[#737373] dark:text-[#a3a3a3] mt-0.5 tabular-nums truncate">
+                        {daysCover.toFixed(1)}d cover
+                      </div>
+                    </div>
 
-                    <div className="mt-1.5 flex items-center justify-between text-[11px] font-mono text-[#737373] dark:text-[#a3a3a3]">
-                      <span>
-                        SL {(serviceLevel * 100).toFixed(0)}% · z = {zValue.toFixed(3)}
-                      </span>
-                      <span>
-                        Lead {product.leadTimeMean}d (±{product.leadTimeSd}d)
-                      </span>
+                    <div className="min-w-0">
+                      <div className="text-[11px] font-mono uppercase tracking-wider text-[#737373] dark:text-[#a3a3a3]">
+                        Reorder Point
+                      </div>
+                      <div className="font-mono text-2xl font-semibold text-[#171717] dark:text-[#f5f5f5] mt-1 tabular-nums truncate">
+                        {rec.ropOperational.toLocaleString()}
+                      </div>
+                      <div className="text-xs text-[#737373] dark:text-[#a3a3a3] mt-0.5 tabular-nums truncate">
+                        SS: {Math.ceil(rec.ss).toLocaleString()} {product.unit}
+                      </div>
+                    </div>
+
+                    <div className="min-w-0">
+                      <div className="text-[11px] font-mono uppercase tracking-wider text-[#737373] dark:text-[#a3a3a3]">
+                        Order Qty
+                      </div>
+                      <div className="font-mono text-2xl font-semibold text-[#171717] dark:text-[#f5f5f5] mt-1 tabular-nums truncate">
+                        {rec.q.toLocaleString()}
+                      </div>
+                      <div className="text-xs text-[#737373] dark:text-[#a3a3a3] mt-0.5 tabular-nums truncate">
+                        ₹{(rec.q * product.unitCost).toLocaleString()}
+                      </div>
                     </div>
                   </div>
 
-                  {/* Card Body: Key Numbers */}
-                  <div className="p-5 space-y-4">
-                    <div className="grid grid-cols-3 gap-3 pb-4 border-b border-[#f0f0f0] dark:border-[#1f1f1f]">
-                      <div className="min-w-0">
-                        <div className="text-[10px] font-mono uppercase text-[#737373] dark:text-[#a3a3a3]">
-                          On Hand
-                        </div>
-                        <div className="font-mono text-lg font-semibold text-[#171717] dark:text-[#f5f5f5] mt-0.5 truncate">
-                          {product.onHand.toLocaleString()}
-                        </div>
-                        <div className="text-[11px] text-[#737373] dark:text-[#a3a3a3] truncate">
-                          {daysCover.toFixed(1)}d cover
-                        </div>
-                      </div>
-
-                      <div className="min-w-0">
-                        <div className="text-[10px] font-mono uppercase text-[#737373] dark:text-[#a3a3a3]">
-                          Reorder Point
-                        </div>
-                        <div className="font-mono text-lg font-semibold text-[#171717] dark:text-[#f5f5f5] mt-0.5 truncate">
-                          {rec.ropOperational.toLocaleString()}
-                        </div>
-                        <div className="text-[11px] text-[#737373] dark:text-[#a3a3a3] truncate">
-                          SS: {Math.ceil(rec.ss).toLocaleString()} u
-                        </div>
-                      </div>
-
-                      <div className="min-w-0">
-                        <div className="text-[10px] font-mono uppercase text-[#737373] dark:text-[#a3a3a3]">
-                          Order Qty
-                        </div>
-                        <div className="font-mono text-lg font-semibold text-[#171717] dark:text-[#f5f5f5] mt-0.5 truncate">
-                          {rec.q.toLocaleString()}
-                        </div>
-                        <div className="text-[11px] text-[#737373] dark:text-[#a3a3a3] truncate">
-                          ₹{(rec.q * product.unitCost).toLocaleString()}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Variance Split & Stockout Line */}
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between text-[11px] font-mono text-[#737373] dark:text-[#a3a3a3]">
-                        <span>Demand var {demandShare}%</span>
-                        <span>Lead var {leadShare}%</span>
+                  {/* Variance Split & Primary Action */}
+                  <div className="space-y-3">
+                    <div className="space-y-1.5">
+                      <div className="flex items-center justify-between text-[11px] font-mono text-[#737373] dark:text-[#a3a3a3] tabular-nums">
+                        <span>Demand variability {demandShare}%</span>
+                        <span>Lead-time variability {leadShare}%</span>
                       </div>
                       <div className="h-1.5 w-full rounded-full bg-[#ebebeb] dark:bg-[#262626] flex overflow-hidden">
                         <div
@@ -789,55 +784,54 @@ export const RecommendationsView: React.FC = () => {
                           title={`Lead time variability: ${leadShare}%`}
                         />
                       </div>
+                    </div>
 
-                      <div className="pt-1 flex items-center justify-between text-[11px] font-mono">
-                        <span className="text-[#737373] dark:text-[#a3a3a3]">
-                          {isOrderNow && stockoutDate
-                            ? `Runs out around ${stockoutDate}`
-                            : "Stock buffer healthy"}
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => handleQuickRestock(product.sku, rec.q, product.unit)}
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#f5f5f5] dark:bg-[#1f1f1f] hover:bg-[#171717] hover:text-white dark:hover:bg-[#f5f5f5] dark:hover:text-[#0a0a0a] text-[#171717] dark:text-[#f5f5f5] border border-[#ebebeb] dark:border-[#262626] transition-colors font-semibold"
-                          title={`Execute +${rec.q} EOQ Replenishment`}
-                        >
-                          <Plus className="w-3 h-3" />
-                          <span>Restock +{rec.q}</span>
-                        </button>
-                      </div>
+                    <div className="flex items-center justify-between gap-3 pt-1">
+                      <span className="text-xs font-mono text-[#525252] dark:text-[#a3a3a3]">
+                        {isOrderNow && stockoutDate
+                          ? `Expected to run out around ${stockoutDate}`
+                          : "Stock position above reorder point"}
+                      </span>
+                      <Button
+                        variant={isOrderNow ? "primary" : "outline"}
+                        size="sm"
+                        onClick={() => handleQuickRestock(product.sku, rec.q, product.unit)}
+                        title={`Execute +${rec.q} EOQ Replenishment`}
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>Restock +{rec.q}</span>
+                      </Button>
                     </div>
                   </div>
                 </div>
 
-                {/* Card Footer: Quick Navigation */}
-                <div className="px-5 py-3 border-t border-[#ebebeb] dark:border-[#262626] bg-[#fafafa]/60 dark:bg-[#0f0f0f]/60 rounded-b-lg flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1">
+                {/* Card Footer: Clean Navigation */}
+                <div className="px-6 py-3.5 border-t border-[#ebebeb] dark:border-[#262626] bg-[#fafafa]/60 dark:bg-[#0f0f0f]/60 rounded-b-xl flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 text-xs font-mono text-[#525252] dark:text-[#a3a3a3]">
                     <Link
                       to={`/products/${product.sku}/cleaning`}
                       onClick={() => handleSelectProduct(product.sku)}
-                      className="px-2 py-1 rounded text-[11px] font-mono text-[#525252] dark:text-[#a3a3a3] hover:text-[#171717] dark:hover:text-[#f5f5f5] hover:bg-[#ebebeb]/60 dark:hover:bg-[#1f1f1f] transition-colors inline-flex items-center gap-1"
-                      title="Review sales history & anomalies"
+                      className="hover:text-[#171717] dark:hover:text-[#f5f5f5] transition-colors inline-flex items-center gap-1.5"
                     >
-                      <BarChart3 className="w-3 h-3" />
-                      <span>Anomalies</span>
+                      <BarChart3 className="w-3.5 h-3.5" />
+                      <span>Review data</span>
                     </Link>
+                    <span className="text-[#d4d4d4] dark:text-[#333333]">·</span>
                     <Link
                       to={`/products/${product.sku}/forecast`}
                       onClick={() => handleSelectProduct(product.sku)}
-                      className="px-2 py-1 rounded text-[11px] font-mono text-[#525252] dark:text-[#a3a3a3] hover:text-[#171717] dark:hover:text-[#f5f5f5] hover:bg-[#ebebeb]/60 dark:hover:bg-[#1f1f1f] transition-colors inline-flex items-center gap-1"
-                      title="Check demand forecast"
+                      className="hover:text-[#171717] dark:hover:text-[#f5f5f5] transition-colors inline-flex items-center gap-1.5"
                     >
-                      <LineChart className="w-3 h-3" />
+                      <LineChart className="w-3.5 h-3.5" />
                       <span>Forecast</span>
                     </Link>
+                    <span className="text-[#d4d4d4] dark:text-[#333333]">·</span>
                     <Link
                       to={`/products/${product.sku}/scenario`}
                       onClick={() => handleSelectProduct(product.sku)}
-                      className="px-2 py-1 rounded text-[11px] font-mono text-[#525252] dark:text-[#a3a3a3] hover:text-[#171717] dark:hover:text-[#f5f5f5] hover:bg-[#ebebeb]/60 dark:hover:bg-[#1f1f1f] transition-colors inline-flex items-center gap-1"
-                      title="Run What-If Scenario Lab"
+                      className="hover:text-[#171717] dark:hover:text-[#f5f5f5] transition-colors inline-flex items-center gap-1.5"
                     >
-                      <Sliders className="w-3 h-3" />
+                      <Sliders className="w-3.5 h-3.5" />
                       <span>What if?</span>
                     </Link>
                   </div>
@@ -845,10 +839,10 @@ export const RecommendationsView: React.FC = () => {
                   <Link
                     to={`/products/${product.sku}`}
                     onClick={() => handleSelectProduct(product.sku)}
-                    className="inline-flex items-center gap-1 text-xs font-medium text-[#171717] dark:text-[#f5f5f5] hover:underline"
+                    className="inline-flex items-center gap-1 text-[13px] font-medium text-[#171717] dark:text-[#f5f5f5] hover:underline shrink-0"
                   >
                     <span>Details</span>
-                    <ArrowRight className="w-3 h-3" />
+                    <ArrowRight className="w-3.5 h-3.5" />
                   </Link>
                 </div>
               </Card>

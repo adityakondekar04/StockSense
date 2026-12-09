@@ -58,46 +58,44 @@ export const CapabilitiesSection: React.FC = () => {
   ];
 
   return (
-    <section id="capabilities" className="py-12 lg:py-16 border-b border-[#ebebeb] dark:border-[#262626]">
+    <section id="capabilities" className="py-20 lg:py-28 border-b border-[#ebebeb] dark:border-[#262626]">
       <div className="max-w-[1200px] mx-auto px-4 sm:px-6 lg:px-8">
         {/* Section Header */}
-        <div className="max-w-2xl mb-10">
-          <div className="text-[11px] font-mono font-medium uppercase tracking-wider text-[#737373] dark:text-[#a3a3a3] mb-2">
+        <div className="max-w-2xl mb-14">
+          <div className="text-[11px] font-mono font-medium uppercase tracking-wider text-[#737373] dark:text-[#a3a3a3] mb-2.5">
             CORE CAPABILITIES
           </div>
           <h2 className="font-heading text-2xl sm:text-3xl lg:text-4xl font-semibold tracking-[-0.03em] text-[#171717] dark:text-[#f5f5f5] leading-tight">
             Everything needed to make a better stock decision.
           </h2>
-          <p className="mt-3 text-sm sm:text-[15px] text-[#525252] dark:text-[#a3a3a3] leading-relaxed">
+          <p className="mt-4 text-sm sm:text-base text-[#525252] dark:text-[#a3a3a3] leading-relaxed">
             Six mathematical and operational modules running in pure TypeScript, without opaque AI hallucinations
             or black-box approximations.
           </p>
         </div>
 
         {/* 6 Capabilities Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {capabilities.map((cap) => {
             const Icon = cap.icon;
             return (
               <div
                 key={cap.title}
-                className="rounded-lg border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#141414] p-5 flex flex-col justify-between transition-all hover:border-[#d4d4d4] dark:hover:border-[#383838]"
+                className="rounded-xl border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#141414] p-7 flex flex-col justify-between transition-colors hover:border-[#d4d4d4] dark:hover:border-[#383838]"
               >
                 <div>
-                  <div className="flex items-center justify-between mb-3">
-                    <div className="w-7 h-7 rounded bg-[#f5f5f5] dark:bg-[#1f1f1f] flex items-center justify-center text-[#171717] dark:text-[#f5f5f5]">
-                      <Icon className="w-3.5 h-3.5 stroke-[2]" />
-                    </div>
+                  <div className="w-8 h-8 rounded-md bg-[#f5f5f5] dark:bg-[#1f1f1f] flex items-center justify-center text-[#171717] dark:text-[#f5f5f5] mb-5">
+                    <Icon className="w-4 h-4 stroke-[1.8]" />
                   </div>
-                  <h3 className="font-heading text-[15px] font-semibold text-[#171717] dark:text-[#f5f5f5] mb-1.5 leading-snug">
+                  <h3 className="font-heading text-base font-semibold text-[#171717] dark:text-[#f5f5f5] mb-2 leading-snug">
                     {cap.title}
                   </h3>
-                  <p className="text-xs text-[#525252] dark:text-[#a3a3a3] leading-relaxed">
+                  <p className="text-[13px] sm:text-sm text-[#525252] dark:text-[#a3a3a3] leading-relaxed">
                     {cap.description}
                   </p>
                 </div>
 
-                <div className="mt-4 pt-3 border-t border-[#f0f0f0] dark:border-[#1f1f1f] font-mono text-[10px] text-[#737373] dark:text-[#a3a3a3] truncate">
+                <div className="mt-6 pt-3.5 border-t border-[#f0f0f0] dark:border-[#1f1f1f] font-mono text-[11px] text-[#737373] dark:text-[#a3a3a3] truncate">
                   {cap.spec}
                 </div>
               </div>

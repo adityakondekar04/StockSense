@@ -143,12 +143,12 @@ export const ProductDetailView: React.FC = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-8">
       {/* Top Action Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#ebebeb] dark:border-[#262626]">
+      <div className="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-[#ebebeb] dark:border-[#262626]">
         <Link
           to="/products"
-          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#525252] dark:text-[#a3a3a3] hover:text-[#171717] dark:hover:text-[#f5f5f5] transition-colors"
+          className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[#525252] dark:text-[#a3a3a3] hover:text-[#171717] dark:hover:text-[#f5f5f5] transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>Back to All Products</span>

@@ -1,17 +1,14 @@
 // apps/web/src/components/dashboard/SetupView.tsx
-// Screen 1 & 1b: Import Data & Smart CSV Ingestion Engine with Live DB Sync
+// Screen 1 & 1b: Minimal Import Data & CSV Ingestion with Live DB Sync
 
 import React, { useState, useRef } from "react";
 import { Link } from "react-router-dom";
 import {
   Upload,
-  FileSpreadsheet,
   AlertCircle,
   CheckCircle2,
   RefreshCw,
-  Sparkles,
   Download,
-  Database,
   ArrowRight,
   FileText,
 } from "lucide-react";
@@ -29,13 +26,25 @@ import {
   TableCell,
 } from "../ui/table";
 
+type CsvSchemaKey = "sales" | "products" | "promos" | "lead_times";
+
 const SAMPLE_CSV_TEMPLATES: Record<
-  "sales" | "products" | "promos" | "lead_times",
-  { fileName: string; content: string; desc: string }
+  CsvSchemaKey,
+  { fileName: string; label: string; content: string }
 > = {
+  products: {
+    fileName: "products.csv",
+    label: "products.csv",
+    content: [
+      "sku,name,unit,unit_cost,order_cost,holding_rate,lead_time_mean,lead_time_sd,on_hand,pack_size,min_order_qty,mean_daily_demand,sd_demand",
+      "AZI-07,Azithromycin 500mg Tablets,strips,110,220,0.2,6,1.2,95,20,40,28,6.5",
+      "MET-08,Metformin 850mg Sustained Release,strips,38,140,0.2,8,1.5,410,50,100,42,8.0",
+      "PCM-02,Paracetamol 500 mg (Strips),strips,50,200,0.2,10,2.0,265,50,100,52,10.5",
+    ].join("\n"),
+  },
   sales: {
     fileName: "sales_history.csv",
-    desc: "Columns: date, sku, units, on_hand (optional)",
+    label: "sales_history.csv",
     content: [
       "date,sku,units,on_hand",
       "2026-09-01,PCM-02,52,290",
@@ -56,19 +65,9 @@ const SAMPLE_CSV_TEMPLATES: Record<
       "2026-09-06,ORS-01,46,448",
     ].join("\n"),
   },
-  products: {
-    fileName: "products.csv",
-    desc: "Columns: sku, name, unit, unit_cost, order_cost, lead_time_mean, lead_time_sd, on_hand",
-    content: [
-      "sku,name,unit,unit_cost,order_cost,holding_rate,lead_time_mean,lead_time_sd,on_hand,pack_size,min_order_qty,mean_daily_demand,sd_demand",
-      "AZI-07,Azithromycin 500mg Tablets,strips,110,220,0.2,6,1.2,95,20,40,28,6.5",
-      "MET-08,Metformin 850mg Sustained Release,strips,38,140,0.2,8,1.5,410,50,100,42,8.0",
-      "PCM-02,Paracetamol 500 mg (Strips),strips,50,200,0.2,10,2.0,265,50,100,52,10.5",
-    ].join("\n"),
-  },
   promos: {
     fileName: "promotions.csv",
-    desc: "Columns: sku, start_date, end_date, note",
+    label: "promotions.csv",
     content: [
       "sku,start_date,end_date,note",
       "ORS-01,2026-07-15,2026-07-19,Monsoon & Heatwave Hydration Drive",
@@ -77,7 +76,7 @@ const SAMPLE_CSV_TEMPLATES: Record<
   },
   lead_times: {
     fileName: "lead_times.csv",
-    desc: "Columns: sku, order_date, received_date",
+    label: "lead_times.csv",
     content: [
       "sku,order_date,received_date",
       "PCM-02,2026-07-01,2026-07-10",
@@ -93,23 +92,15 @@ const SAMPLE_CSV_TEMPLATES: Record<
 export const SetupView: React.FC = () => {
   const { products, addProduct, loadDemoData, ingestCsv, setSelectedProductId } = useInventory();
 
-  const [activeTab, setActiveTab] = useState<"UPLOAD" | "MANUAL">("UPLOAD");
-  const [selectedSchema, setSelectedSchema] = useState<
-    "auto" | "sales" | "products" | "promos" | "lead_times"
-  >("auto");
+  const [activeTab, setActiveTab] = useState<"UPLOAD" | "PASTE" | "MANUAL">("UPLOAD");
+  const [selectedSchema, setSelectedSchema] = useState<"auto" | CsvSchemaKey>("auto");
   const [isDragging, setIsDragging] = useState(false);
   const [isProcessing, setIsProcessing] = useState(false);
   const [importResult, setImportResult] = useState<CsvImportResult | null>(null);
   const [rawCsvInput, setRawCsvInput] = useState<string>(SAMPLE_CSV_TEMPLATES.products.content);
-  const [resetStatus, setResetStatus] = useState<string | null>(null);
+  const [statusMessage, setStatusMessage] = useState<string | null>(null);
 
   const fileInputRef = useRef<HTMLInputElement | null>(null);
-  const cardInputRefs = {
-    sales: useRef<HTMLInputElement | null>(null),
-    products: useRef<HTMLInputElement | null>(null),
-    promos: useRef<HTMLInputElement | null>(null),
-    lead_times: useRef<HTMLInputElement | null>(null),
-  };
 
   const [formData, setFormData] = useState({
     sku: "",
@@ -131,14 +122,11 @@ export const SetupView: React.FC = () => {
   const handleReset = async () => {
     await loadDemoData();
     setImportResult(null);
-    setResetStatus("Reloaded 6 seeded demo products & 900 sales records (seed: 20261011).");
-    setTimeout(() => setResetStatus(null), 5000);
+    setStatusMessage("Reloaded 6 seeded demo products & 900 sales records (seed: 20261011).");
+    setTimeout(() => setStatusMessage(null), 5000);
   };
 
-  const processCsvFile = async (
-    file: File,
-    forcedType: "auto" | "sales" | "products" | "promos" | "lead_times" = "auto"
-  ) => {
+  const processCsvFile = async (file: File, forcedType: "auto" | CsvSchemaKey = "auto") => {
     setIsProcessing(true);
     try {
       const text = await file.text();
@@ -152,7 +140,7 @@ export const SetupView: React.FC = () => {
 
   const handleFileChange = (
     e: React.ChangeEvent<HTMLInputElement>,
-    type: "auto" | "sales" | "products" | "promos" | "lead_times"
+    type: "auto" | CsvSchemaKey
   ) => {
     const file = e.target.files?.[0];
     if (file) {
@@ -171,7 +159,7 @@ export const SetupView: React.FC = () => {
   };
 
   const handleIngestRawCsv = async (
-    typeOverride?: "auto" | "sales" | "products" | "promos" | "lead_times",
+    typeOverride?: "auto" | CsvSchemaKey,
     csvOverride?: string,
     fileLabel?: string
   ) => {
@@ -182,7 +170,7 @@ export const SetupView: React.FC = () => {
       const res = await ingestCsv(
         typeOverride ?? selectedSchema,
         textToUse,
-        fileLabel || "live_editor.csv"
+        fileLabel || "pasted_data.csv"
       );
       setImportResult(res);
     } finally {
@@ -190,7 +178,7 @@ export const SetupView: React.FC = () => {
     }
   };
 
-  const handleDownloadSample = (type: "sales" | "products" | "promos" | "lead_times") => {
+  const handleDownloadSample = (type: CsvSchemaKey) => {
     const sample = SAMPLE_CSV_TEMPLATES[type];
     const blob = new Blob([sample.content], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
@@ -236,7 +224,7 @@ export const SetupView: React.FC = () => {
       sdDemand: Number(formData.sdDemand),
     });
 
-    setResetStatus(`Added ${created.sku} (${created.name}) to catalog and computed ROP & EOQ.`);
+    setStatusMessage(`Added ${created.sku} (${created.name}) and computed ROP & EOQ.`);
     setFormData({
       sku: "",
       name: "",
@@ -253,79 +241,96 @@ export const SetupView: React.FC = () => {
       meanDailyDemand: 25,
       sdDemand: 5,
     });
-    setTimeout(() => setResetStatus(null), 5000);
+    setTimeout(() => setStatusMessage(null), 5000);
   };
 
   return (
-    <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-5 border-b border-[#ebebeb] dark:border-[#262626]">
+    <div className="space-y-8">
+      {/* Minimal Page Header */}
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 border-b border-[#ebebeb] dark:border-[#262626]">
         <div>
-          <div className="text-[11px] font-mono font-medium uppercase tracking-wider text-[#737373] dark:text-[#a3a3a3] mb-1">
-            SYSTEM · SMART DATA INGESTION
+          <div className="text-[11px] font-mono font-medium uppercase tracking-wider text-[#737373] dark:text-[#a3a3a3] mb-1.5">
+            SYSTEM · DATA INGESTION
           </div>
           <h1 className="font-heading text-2xl sm:text-3xl font-semibold text-[#171717] dark:text-[#f5f5f5] tracking-[-0.025em]">
-            Import Data &amp; Smart Intelligence
+            Import Data
           </h1>
-          <p className="text-xs sm:text-sm text-[#525252] dark:text-[#a3a3a3] mt-1 max-w-2xl">
-            Upload `.csv` files directly or use the live CSV editor. Smart Intelligence auto-detects
-            schemas, fits training parameters ($\mu_d, \sigma_d, \mu_L$), flags Modified Z-Score
-            anomalies, and updates the database.
+          <p className="text-[13px] sm:text-sm text-[#525252] dark:text-[#a3a3a3] mt-1.5 max-w-xl">
+            Upload CSV files or enter a SKU manually. Schemas are auto-detected and invalid rows
+            report their exact row, field, and reason.
           </p>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-2.5 shrink-0">
           <Button variant="outline" size="sm" onClick={() => void handleReset()}>
             <RefreshCw className="w-3.5 h-3.5" />
-            <span>Reset Demo DB</span>
+            <span>Reset Demo</span>
           </Button>
           <Link to="/recommendations">
             <Button variant="primary" size="sm">
-              <span>View Dashboard</span>
+              <span>Recommendations</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Button>
           </Link>
         </div>
       </div>
 
-      {resetStatus && (
-        <div className="rounded-md bg-[#f0fdf4] dark:bg-[#0d2416] border border-[#dcfce7] dark:border-[#163d24] px-4 py-3 text-xs font-mono text-[#15803d] dark:text-[#86efac] flex items-center gap-2">
+      {statusMessage && (
+        <div className="rounded-lg bg-[#f0fdf4] dark:bg-[#0d2416] border border-[#dcfce7] dark:border-[#163d24] px-4 py-3 text-xs font-mono text-[#15803d] dark:text-[#86efac] flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
-          <span>{resetStatus}</span>
+          <span>{statusMessage}</span>
         </div>
       )}
 
-      {/* Segmented Tabs */}
-      <div className="inline-flex rounded-md border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#141414] p-1">
-        <button
-          type="button"
-          onClick={() => setActiveTab("UPLOAD")}
-          className={`px-3.5 py-1.5 rounded text-xs font-medium transition-colors ${
-            activeTab === "UPLOAD"
-              ? "bg-[#171717] text-white dark:bg-[#f5f5f5] dark:text-[#0a0a0a]"
-              : "text-[#525252] dark:text-[#a3a3a3] hover:text-[#171717] dark:hover:text-[#f5f5f5]"
-          }`}
-        >
-          Smart CSV Upload &amp; DB Sync
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab("MANUAL")}
-          className={`px-3.5 py-1.5 rounded text-xs font-medium transition-colors ${
-            activeTab === "MANUAL"
-              ? "bg-[#171717] text-white dark:bg-[#f5f5f5] dark:text-[#0a0a0a]"
-              : "text-[#525252] dark:text-[#a3a3a3] hover:text-[#171717] dark:hover:text-[#f5f5f5]"
-          }`}
-        >
-          Add Product Manually
-        </button>
+      {/* Clean 3-Mode Segmented Control */}
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="inline-flex rounded-lg border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#141414] p-1">
+          {(
+            [
+              { id: "UPLOAD", label: "Upload CSV" },
+              { id: "PASTE", label: "Paste CSV" },
+              { id: "MANUAL", label: "Manual Entry" },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id)}
+              className={`px-3.5 py-1.5 rounded-md text-[13px] font-medium transition-colors ${
+                activeTab === tab.id
+                  ? "bg-[#171717] text-white dark:bg-[#f5f5f5] dark:text-[#0a0a0a]"
+                  : "text-[#525252] dark:text-[#a3a3a3] hover:text-[#171717] dark:hover:text-[#f5f5f5]"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+
+        {activeTab !== "MANUAL" && (
+          <div className="flex items-center gap-2 text-xs font-mono">
+            <span className="text-[#737373] dark:text-[#a3a3a3]">Schema</span>
+            <select
+              value={selectedSchema}
+              onChange={(e) => setSelectedSchema(e.target.value as "auto" | CsvSchemaKey)}
+              aria-label="Target CSV schema"
+              className="h-8 rounded-md border border-[#ebebeb] dark:border-[#262626] bg-white dark:bg-[#141414] px-2.5 text-xs text-[#171717] dark:text-[#f5f5f5] focus:outline-none cursor-pointer"
+            >
+              <option value="auto">Auto-detect</option>
+              <option value="products">products.csv</option>
+              <option value="sales">sales_history.csv</option>
+              <option value="promos">promotions.csv</option>
+              <option value="lead_times">lead_times.csv</option>
+            </select>
+          </div>
+        )}
       </div>
 
-      {activeTab === "UPLOAD" ? (
+      {/* TAB 1: Minimal Drag & Drop CSV Upload */}
+      {activeTab === "UPLOAD" && (
         <div className="space-y-6">
-          {/* Primary Interactive Drag & Drop CSV File Uploader */}
-          <Card variant="default" className="overflow-hidden">
-            <CardContent className="p-6">
+          <Card variant="default">
+            <CardContent className="p-6 sm:p-8 space-y-6">
               <input
                 ref={fileInputRef}
                 type="file"
@@ -333,37 +338,6 @@ export const SetupView: React.FC = () => {
                 className="hidden"
                 onChange={(e) => handleFileChange(e, selectedSchema)}
               />
-
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                <div className="flex items-center gap-2">
-                  <Sparkles className="w-4 h-4 text-[#171717] dark:text-[#f5f5f5]" />
-                  <h2 className="font-heading text-base font-semibold text-[#171717] dark:text-[#f5f5f5]">
-                    Smart CSV Ingestion Dropzone
-                  </h2>
-                  <Badge variant="primary" size="sm">
-                    Auto Schema + Anomaly Detection
-                  </Badge>
-                </div>
-
-                <div className="flex items-center gap-2 text-xs font-mono">
-                  <span className="text-[#737373] dark:text-[#a3a3a3]">Target Schema:</span>
-                  <select
-                    value={selectedSchema}
-                    onChange={(e) =>
-                      setSelectedSchema(
-                        e.target.value as "auto" | "sales" | "products" | "promos" | "lead_times"
-                      )
-                    }
-                    className="rounded border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#0a0a0a] px-2.5 py-1 text-xs text-[#171717] dark:text-[#f5f5f5] focus:outline-none"
-                  >
-                    <option value="auto">Auto-Detect (Smart)</option>
-                    <option value="products">products.csv (Catalog SKUs)</option>
-                    <option value="sales">sales_history.csv (Daily Demand)</option>
-                    <option value="promos">promotions.csv (Promo Windows)</option>
-                    <option value="lead_times">lead_times.csv (Supplier Orders)</option>
-                  </select>
-                </div>
-              </div>
 
               <div
                 onDragOver={(e) => {
@@ -373,354 +347,154 @@ export const SetupView: React.FC = () => {
                 onDragLeave={() => setIsDragging(false)}
                 onDrop={handleDrop}
                 onClick={() => fileInputRef.current?.click()}
-                className={`cursor-pointer rounded-xl border-2 border-dashed p-8 text-center transition-all ${
+                className={`cursor-pointer rounded-xl border border-dashed px-6 py-12 text-center transition-colors ${
                   isDragging
-                    ? "border-[#171717] dark:border-[#f5f5f5] bg-[#f5f5f5] dark:bg-[#1f1f1f]"
-                    : "border-[#d4d4d4] dark:border-[#333333] hover:border-[#171717] dark:hover:border-[#737373] bg-[#fafafa]/60 dark:bg-[#0f0f0f]/60"
+                    ? "border-[#171717] dark:border-[#f5f5f5] bg-[#f5f5f5] dark:bg-[#1a1a1a]"
+                    : "border-[#d4d4d4] dark:border-[#333333] hover:border-[#737373] dark:hover:border-[#525252] bg-[#fafafa] dark:bg-[#0f0f0f]"
                 }`}
               >
-                <div className="w-11 h-11 rounded-full bg-white dark:bg-[#1a1a1a] border border-[#ebebeb] dark:border-[#262626] flex items-center justify-center mx-auto mb-3 shadow-sm">
-                  <Upload className="w-5 h-5 text-[#171717] dark:text-[#f5f5f5]" />
+                <div className="w-10 h-10 rounded-lg bg-white dark:bg-[#141414] border border-[#ebebeb] dark:border-[#262626] flex items-center justify-center mx-auto mb-4">
+                  <Upload className="w-4 h-4 text-[#171717] dark:text-[#f5f5f5]" />
                 </div>
-                <p className="font-heading text-sm sm:text-base font-semibold text-[#171717] dark:text-[#f5f5f5]">
-                  {isProcessing
-                    ? "Running Smart Intelligence & Updating Database..."
-                    : "Click to select a .CSV file from your computer, or drag and drop here"}
+                <p className="font-heading text-base font-semibold text-[#171717] dark:text-[#f5f5f5]">
+                  {isProcessing ? "Validating and importing CSV…" : "Drop a CSV file here, or click to browse"}
                 </p>
-                <p className="text-xs text-[#737373] dark:text-[#a3a3a3] mt-1 max-w-lg mx-auto">
-                  Supports <span className="font-mono">products.csv</span>,{" "}
-                  <span className="font-mono">sales_history.csv</span>,{" "}
-                  <span className="font-mono">promotions.csv</span>, and{" "}
-                  <span className="font-mono">lead_times.csv</span>. Automatically updates catalog
-                  parameters, detects outliers, and recalculates ROP &amp; EOQ.
+                <p className="text-[13px] text-[#737373] dark:text-[#a3a3a3] mt-1.5">
+                  Accepts <span className="font-mono text-xs">products.csv</span>,{" "}
+                  <span className="font-mono text-xs">sales_history.csv</span>,{" "}
+                  <span className="font-mono text-xs">promotions.csv</span>, or{" "}
+                  <span className="font-mono text-xs">lead_times.csv</span>
                 </p>
-                <div className="mt-4 flex flex-wrap items-center justify-center gap-2" onClick={(e) => e.stopPropagation()}>
-                  <Button
-                    type="button"
-                    variant="primary"
-                    size="sm"
-                    onClick={() => fileInputRef.current?.click()}
-                  >
-                    <Upload className="w-3.5 h-3.5" />
-                    <span>Browse CSV File</span>
-                  </Button>
+              </div>
+
+              {/* Quiet Bottom Utility Strip: Templates + Sample Batch */}
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2 border-t border-[#f0f0f0] dark:border-[#1f1f1f]">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
+                  <span className="font-mono text-[11px] uppercase tracking-wider text-[#737373] dark:text-[#a3a3a3]">
+                    Templates
+                  </span>
+                  {(["products", "sales", "promos", "lead_times"] as const).map((key) => (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => handleDownloadSample(key)}
+                      className="inline-flex items-center gap-1 font-mono text-xs text-[#525252] dark:text-[#a3a3a3] hover:text-[#171717] dark:hover:text-[#f5f5f5] transition-colors"
+                    >
+                      <Download className="w-3 h-3" />
+                      <span>{SAMPLE_CSV_TEMPLATES[key].label}</span>
+                    </button>
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
                   <Button
                     type="button"
                     variant="outline"
                     size="sm"
+                    disabled={isProcessing}
                     onClick={() =>
                       void handleIngestRawCsv(
                         "products",
                         SAMPLE_CSV_TEMPLATES.products.content,
-                        "products_smart_batch.csv"
+                        "sample_products.csv"
                       )
                     }
                   >
-                    <Sparkles className="w-3.5 h-3.5" />
-                    <span>1-Click Import New SKUs (AZI-07, MET-08)</span>
+                    Try Sample SKUs
                   </Button>
                   <Button
                     type="button"
-                    variant="outline"
+                    variant="ghost"
                     size="sm"
-                    onClick={() =>
-                      void handleIngestRawCsv(
-                        "sales",
-                        SAMPLE_CSV_TEMPLATES.sales.content,
-                        "sales_history_batch.csv"
-                      )
-                    }
-                  >
-                    <Database className="w-3.5 h-3.5" />
-                    <span>1-Click Import Sales + Spike Batch</span>
-                  </Button>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          {/* Smart Intelligence Report & Validation Result */}
-          {importResult && (
-            <Card variant="default" className="overflow-hidden border-[#171717]/20 dark:border-[#f5f5f5]/20">
-              <CardHeader className="bg-[#fafafa] dark:bg-[#0f0f0f] border-b border-[#ebebeb] dark:border-[#262626]">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    {importResult.importedCount > 0 ? (
-                      <CheckCircle2 className="w-4 h-4 text-[#15803d] dark:text-[#86efac]" />
-                    ) : (
-                      <AlertCircle className="w-4 h-4 text-[#e11d48] dark:text-[#fda4af]" />
-                    )}
-                    <CardTitle>
-                      Smart Ingestion Report — {importResult.fileName} (
-                      {importResult.detectedType.toUpperCase()})
-                    </CardTitle>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Badge variant="success" size="sm">
-                      {importResult.importedCount} Imported
-                    </Badge>
-                    {importResult.rejectedCount > 0 && (
-                      <Badge variant="error" size="sm">
-                        {importResult.rejectedCount} Rejected
-                      </Badge>
-                    )}
-                    <Badge variant="neutral" size="sm">
-                      {importResult.persistedToDb ? "PostgreSQL + State Synced" : "Live State Synced"}
-                    </Badge>
-                  </div>
-                </div>
-              </CardHeader>
-
-              <CardContent className="p-5 space-y-4">
-                {/* Smart Insights List */}
-                {importResult.smartInsights.length > 0 && (
-                  <div className="space-y-2">
-                    <div className="text-[11px] font-mono uppercase text-[#737373] dark:text-[#a3a3a3] font-semibold">
-                      Smart Intelligence Actions Applied:
-                    </div>
-                    <ul className="space-y-1.5">
-                      {importResult.smartInsights.map((insight, idx) => (
-                        <li
-                          key={idx}
-                          className="text-xs font-mono text-[#171717] dark:text-[#f5f5f5] flex items-start gap-2"
-                        >
-                          <Sparkles className="w-3.5 h-3.5 text-[#15803d] dark:text-[#86efac] shrink-0 mt-0.5" />
-                          <span>{insight}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                )}
-
-                {/* Updated SKUs Quick Links */}
-                {importResult.updatedSkus.length > 0 && (
-                  <div className="pt-3 border-t border-[#ebebeb] dark:border-[#262626] flex flex-wrap items-center justify-between gap-3">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-mono text-[#737373] dark:text-[#a3a3a3]">
-                        Updated SKUs in DB ({products.length} total in catalog):
-                      </span>
-                      {importResult.updatedSkus.map((sku) => {
-                        const prod = products.find((p) => p.sku === sku);
-                        return (
-                          <Link
-                            key={sku}
-                            to={`/products/${sku}`}
-                            onClick={() => prod && setSelectedProductId(prod.id)}
-                            className="px-2.5 py-1 rounded bg-[#171717] dark:bg-[#f5f5f5] text-white dark:text-[#0a0a0a] font-mono text-xs font-semibold hover:opacity-90 transition-opacity inline-flex items-center gap-1"
-                          >
-                            <span>{sku}</span>
-                            <ArrowRight className="w-3 h-3" />
-                          </Link>
-                        );
-                      })}
-                    </div>
-                    <Link to="/recommendations">
-                      <Button variant="primary" size="sm">
-                        <span>Open Live Analytics Dashboard</span>
-                        <ArrowRight className="w-3.5 h-3.5" />
-                      </Button>
-                    </Link>
-                  </div>
-                )}
-
-                {/* Row-level Validation Errors (Rule 7) */}
-                {importResult.rejectedRows.length > 0 && (
-                  <div className="pt-3 border-t border-[#ebebeb] dark:border-[#262626] space-y-2">
-                    <div className="flex items-center gap-2 text-xs font-semibold text-[#e11d48] dark:text-[#fda4af]">
-                      <AlertCircle className="w-4 h-4" />
-                      <span>
-                        {importResult.rejectedRows.length} row(s) rejected by strict Zod schema
-                        validation (never silently fixed):
-                      </span>
-                    </div>
-                    <div className="rounded-md border border-[#ebebeb] dark:border-[#262626] overflow-hidden">
-                      <Table>
-                        <TableHeader>
-                          <TableRow>
-                            <TableHead>Row</TableHead>
-                            <TableHead>Field</TableHead>
-                            <TableHead>Reason</TableHead>
-                          </TableRow>
-                        </TableHeader>
-                        <TableBody>
-                          {importResult.rejectedRows.map((err, idx) => (
-                            <TableRow key={idx}>
-                              <TableCell className="font-mono font-semibold text-xs">
-                                {err.row}
-                              </TableCell>
-                              <TableCell className="font-mono text-xs text-[#e11d48] dark:text-[#fda4af]">
-                                {err.field}
-                              </TableCell>
-                              <TableCell className="text-xs text-[#525252] dark:text-[#a3a3a3]">
-                                {err.reason}
-                              </TableCell>
-                            </TableRow>
-                          ))}
-                        </TableBody>
-                      </Table>
-                    </div>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-          )}
-
-          {/* 4 Dedicated CSV Schema Cards with Direct File Upload & Sample Download */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {(
-              [
-                {
-                  key: "sales" as const,
-                  title: "sales_history.csv",
-                  desc: "Columns: date, sku, units, on_hand",
-                  count: "Daily demand & stock",
-                },
-                {
-                  key: "products" as const,
-                  title: "products.csv",
-                  desc: "Columns: sku, name, unit_cost, lead_time_mean",
-                  count: `${products.length} Active SKUs`,
-                },
-                {
-                  key: "promos" as const,
-                  title: "promotions.csv",
-                  desc: "Columns: sku, start_date, end_date, note",
-                  count: "Promo uplift windows",
-                },
-                {
-                  key: "lead_times" as const,
-                  title: "lead_times.csv",
-                  desc: "Columns: sku, order_date, received_date",
-                  count: "Empirical lead times",
-                },
-              ] as const
-            ).map((file) => (
-              <Card key={file.title} variant="default" className="p-4 flex flex-col justify-between">
-                <div>
-                  <input
-                    ref={cardInputRefs[file.key]}
-                    type="file"
-                    accept=".csv,text/csv"
-                    className="hidden"
-                    onChange={(e) => handleFileChange(e, file.key)}
-                  />
-                  <div className="flex items-center justify-between text-xs font-mono text-[#737373] dark:text-[#a3a3a3]">
-                    <FileSpreadsheet className="w-4 h-4 text-[#171717] dark:text-[#f5f5f5]" />
-                    <span>{file.count}</span>
-                  </div>
-                  <h3 className="font-mono font-semibold text-xs sm:text-sm text-[#171717] dark:text-[#f5f5f5] mt-3">
-                    {file.title}
-                  </h3>
-                  <p className="text-xs text-[#525252] dark:text-[#a3a3a3] mt-1">{file.desc}</p>
-                </div>
-
-                <div className="mt-4 pt-3 border-t border-[#f0f0f0] dark:border-[#1f1f1f] flex items-center justify-between gap-2">
-                  <button
-                    type="button"
-                    onClick={() => handleDownloadSample(file.key)}
-                    className="inline-flex items-center gap-1 text-[11px] font-mono text-[#737373] dark:text-[#a3a3a3] hover:text-[#171717] dark:hover:text-[#f5f5f5] transition-colors"
-                    title={`Download sample ${file.title}`}
-                  >
-                    <Download className="w-3 h-3" />
-                    <span>Template</span>
-                  </button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    onClick={() => cardInputRefs[file.key].current?.click()}
-                    className="h-7 px-2.5 text-[11px]"
-                  >
-                    <Upload className="w-3 h-3" />
-                    <span>Upload CSV</span>
-                  </Button>
-                </div>
-              </Card>
-            ))}
-          </div>
-
-          {/* Interactive Live CSV Editor & Smart Ingest Tester */}
-          <Card variant="default">
-            <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div>
-                <CardTitle className="flex items-center gap-2">
-                  <FileText className="w-4 h-4" />
-                  <span>Live CSV Payload Editor &amp; Schema Validator</span>
-                </CardTitle>
-                <CardDescription>
-                  Edit or paste raw CSV rows below and click &ldquo;Run Smart Ingest&rdquo; to
-                  update the database and recompute inventory policies immediately.
-                </CardDescription>
-              </div>
-              <div className="flex flex-wrap items-center gap-1.5">
-                {(["products", "sales", "promos", "lead_times"] as const).map((k) => (
-                  <button
-                    key={k}
-                    type="button"
-                    onClick={() => {
-                      setSelectedSchema(k);
-                      setRawCsvInput(SAMPLE_CSV_TEMPLATES[k].content);
-                    }}
-                    className={`px-2.5 py-1 rounded text-[11px] font-mono border transition-colors ${
-                      selectedSchema === k
-                        ? "bg-[#171717] text-white dark:bg-[#f5f5f5] dark:text-[#0a0a0a] border-[#171717] dark:border-[#f5f5f5]"
-                        : "bg-[#fafafa] dark:bg-[#0f0f0f] text-[#525252] dark:text-[#a3a3a3] border-[#ebebeb] dark:border-[#262626]"
-                    }`}
-                  >
-                    Load {k}.csv
-                  </button>
-                ))}
-              </div>
-            </CardHeader>
-            <CardContent className="p-5 space-y-4">
-              <textarea
-                value={rawCsvInput}
-                onChange={(e) => setRawCsvInput(e.target.value)}
-                rows={7}
-                className="w-full rounded-lg border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#0a0a0a] p-3.5 font-mono text-xs text-[#171717] dark:text-[#f5f5f5] focus:outline-none focus:ring-1 focus:ring-[#171717] dark:focus:ring-[#f5f5f5]"
-                placeholder="Paste CSV content with headers here..."
-              />
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="text-[11px] font-mono text-[#737373] dark:text-[#a3a3a3]">
-                  Rule 7 enforced: Invalid rows produce explicit row/field/reason errors without
-                  silent fixes.
-                </div>
-                <div className="flex items-center gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
+                    disabled={isProcessing}
                     onClick={() => void handleSimulateBadCsv()}
                   >
-                    Test Invalid CSV Rows
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="primary"
-                    size="sm"
-                    onClick={() => void handleIngestRawCsv()}
-                    disabled={isProcessing}
-                  >
-                    <Sparkles className="w-3.5 h-3.5" />
-                    <span>{isProcessing ? "Ingesting..." : "Run Smart Ingest & Update DB"}</span>
+                    Test Error Handling
                   </Button>
                 </div>
               </div>
             </CardContent>
           </Card>
         </div>
-      ) : (
-        /* Manual Product Form */
+      )}
+
+      {/* TAB 2: Paste Raw CSV */}
+      {activeTab === "PASTE" && (
+        <Card variant="default">
+          <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <CardTitle className="flex items-center gap-2">
+                <FileText className="w-4 h-4 text-[#737373]" />
+                <span>Paste CSV Rows</span>
+              </CardTitle>
+              <CardDescription>
+                Edit or paste CSV with headers. Invalid rows are rejected with row and field details.
+              </CardDescription>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              {(["products", "sales", "promos", "lead_times"] as const).map((k) => (
+                <button
+                  key={k}
+                  type="button"
+                  onClick={() => {
+                    setSelectedSchema(k);
+                    setRawCsvInput(SAMPLE_CSV_TEMPLATES[k].content);
+                  }}
+                  className={`px-2.5 py-1 rounded-md text-xs font-mono border transition-colors ${
+                    selectedSchema === k
+                      ? "bg-[#171717] text-white dark:bg-[#f5f5f5] dark:text-[#0a0a0a] border-[#171717] dark:border-[#f5f5f5]"
+                      : "bg-[#fafafa] dark:bg-[#0f0f0f] text-[#525252] dark:text-[#a3a3a3] border-[#ebebeb] dark:border-[#262626] hover:text-[#171717] dark:hover:text-[#f5f5f5]"
+                  }`}
+                >
+                  {k}.csv
+                </button>
+              ))}
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <textarea
+              value={rawCsvInput}
+              onChange={(e) => setRawCsvInput(e.target.value)}
+              rows={8}
+              className="w-full rounded-lg border border-[#ebebeb] dark:border-[#262626] bg-[#fafafa] dark:bg-[#0a0a0a] p-4 font-mono text-xs leading-relaxed text-[#171717] dark:text-[#f5f5f5] focus:outline-none focus:border-[#171717] dark:focus:border-[#f5f5f5]"
+              placeholder="Paste CSV content with headers here..."
+            />
+            <div className="flex items-center justify-end gap-2.5">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={isProcessing}
+                onClick={() => void handleSimulateBadCsv()}
+              >
+                Test Invalid Rows
+              </Button>
+              <Button
+                type="button"
+                variant="primary"
+                size="sm"
+                disabled={isProcessing}
+                onClick={() => void handleIngestRawCsv()}
+              >
+                {isProcessing ? "Importing…" : "Import CSV"}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* TAB 3: Manual Entry */}
+      {activeTab === "MANUAL" && (
         <Card variant="default">
           <CardHeader>
             <CardTitle>Add Product Manually</CardTitle>
             <CardDescription>
-              Enter SKU parameters to calculate reorder point, safety stock, and EOQ immediately
+              Enter product parameters to compute reorder point, safety stock, and EOQ immediately.
             </CardDescription>
           </CardHeader>
-          <CardContent className="p-5">
-            <form onSubmit={handleFormSubmit} className="space-y-5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <CardContent>
+            <form onSubmit={handleFormSubmit} className="space-y-6">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
                 <div className="space-y-1.5">
                   <label className="block text-xs font-medium text-[#171717] dark:text-[#f5f5f5]">
                     SKU Code *
@@ -836,15 +610,118 @@ export const SetupView: React.FC = () => {
                 </div>
               </div>
 
-              <div className="flex justify-end gap-2 pt-3 border-t border-[#ebebeb] dark:border-[#262626]">
+              <div className="flex justify-end gap-2.5 pt-4 border-t border-[#ebebeb] dark:border-[#262626]">
                 <Button type="button" variant="outline" size="sm" onClick={() => setActiveTab("UPLOAD")}>
                   Cancel
                 </Button>
                 <Button type="submit" variant="primary" size="sm">
-                  Calculate &amp; Save Product
+                  Save &amp; Calculate
                 </Button>
               </div>
             </form>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Import Result & Row-Level Validation Report (Rule 7) */}
+      {importResult && (
+        <Card variant="default" className="overflow-hidden">
+          <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#ebebeb] dark:border-[#262626] pb-4">
+            <div className="flex items-center gap-2.5">
+              {importResult.importedCount > 0 ? (
+                <CheckCircle2 className="w-4 h-4 text-[#15803d] dark:text-[#86efac] shrink-0" />
+              ) : (
+                <AlertCircle className="w-4 h-4 text-[#e11d48] dark:text-[#fda4af] shrink-0" />
+              )}
+              <CardTitle>
+                {importResult.fileName} · {importResult.detectedType}
+              </CardTitle>
+            </div>
+            <div className="flex items-center gap-2">
+              <Badge variant="success" size="sm">
+                {importResult.importedCount} imported
+              </Badge>
+              {importResult.rejectedCount > 0 && (
+                <Badge variant="error" size="sm">
+                  {importResult.rejectedCount} rejected
+                </Badge>
+              )}
+            </div>
+          </CardHeader>
+
+          <CardContent className="pt-5 space-y-5">
+            {importResult.smartInsights.length > 0 && (
+              <ul className="space-y-1.5 text-xs font-mono text-[#525252] dark:text-[#a3a3a3]">
+                {importResult.smartInsights.map((insight, idx) => (
+                  <li key={idx} className="flex items-start gap-2">
+                    <span className="text-[#171717] dark:text-[#f5f5f5]">→</span>
+                    <span>{insight}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {importResult.updatedSkus.length > 0 && (
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[#f0f0f0] dark:border-[#1f1f1f]">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs font-mono text-[#737373] dark:text-[#a3a3a3]">
+                    Updated SKUs:
+                  </span>
+                  {importResult.updatedSkus.map((sku) => {
+                    const prod = products.find((p) => p.sku === sku);
+                    return (
+                      <Link
+                        key={sku}
+                        to={`/products/${sku}`}
+                        onClick={() => prod && setSelectedProductId(prod.id)}
+                        className="px-2.5 py-1 rounded-md bg-[#f5f5f5] dark:bg-[#1f1f1f] text-[#171717] dark:text-[#f5f5f5] border border-[#ebebeb] dark:border-[#262626] font-mono text-xs font-medium hover:border-[#171717] dark:hover:border-[#f5f5f5] transition-colors inline-flex items-center gap-1"
+                      >
+                        <span>{sku}</span>
+                        <ArrowRight className="w-3 h-3" />
+                      </Link>
+                    );
+                  })}
+                </div>
+                <Link to="/recommendations">
+                  <Button variant="primary" size="sm">
+                    <span>Open Recommendations</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Button>
+                </Link>
+              </div>
+            )}
+
+            {importResult.rejectedRows.length > 0 && (
+              <div className="space-y-2.5 pt-4 border-t border-[#f0f0f0] dark:border-[#1f1f1f]">
+                <div className="text-xs font-medium text-[#e11d48] dark:text-[#fda4af]">
+                  {importResult.rejectedRows.length} row(s) rejected — fix and re-upload:
+                </div>
+                <div className="rounded-lg border border-[#ebebeb] dark:border-[#262626] overflow-hidden">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Row</TableHead>
+                        <TableHead>Field</TableHead>
+                        <TableHead>Reason</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {importResult.rejectedRows.map((err, idx) => (
+                        <TableRow key={idx}>
+                          <TableCell className="font-mono font-semibold">{err.row}</TableCell>
+                          <TableCell className="font-mono text-[#e11d48] dark:text-[#fda4af]">
+                            {err.field}
+                          </TableCell>
+                          <TableCell className="text-[#525252] dark:text-[#a3a3a3]">
+                            {err.reason}
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              </div>
+            )}
           </CardContent>
         </Card>
       )}
